@@ -13,7 +13,7 @@ Connectors come in two styles, chosen per diagram with Diagram(..., edges=...):
                       port's axis so the curve never overshoots the box it joins.
 
 Boxes can be gathered into groups (packages) with Diagram.group(...): a labelled frame drawn
-behind its members, dashed or solid, with an optional Diagram.legend(...) naming what each frame
+behind its members, dashed, solid or dotted, with an optional Diagram.legend(...) naming what each frame
 style stands for.  A diagram without groups renders exactly as before.
 
 Fonts are subsetted to the glyphs actually used and embedded as woff2 so the SVG is
@@ -39,6 +39,7 @@ GROUP_SIZE, GROUP_SPACING, GROUP_R = 24, 2.2, 14   # group label (uppercase, let
 GROUP_STYLES = {         # kind → (frame fill, stroke-dasharray)
     "dashed": ("none", "11 8"),
     "solid": ("#dedede", None),
+    "dotted": ("#f6f6f6", "2 6"),
 }
 
 HERE = os.path.dirname(os.path.abspath(__file__))

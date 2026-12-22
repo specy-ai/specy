@@ -88,4 +88,4 @@ sync data-operation data-operation-metamodel DATA-OPERATION-METAMODEL.md specy-D
   "The Specy Data & Operation metamodel, verbatim: the closed type language, structs with derived states, global bindings, operations with closed-world dependencies, contracts and call flows, strict and observed conformance levels, and traceability to the domain model."
 sync enterprise-architecture enterprise-architecture-metamodel,ea-metamodel ENTERPRISE-ARCHITECTURE-METAMODEL.md EA-metamodel.svg generated \
   "Enterprise Architecture Metamodel" \
-  "The Specy Enterprise Architecture metamodel, verbatim (draft): the enterprise scope that wraps the bounded-context models — strategy, organization, governance and transformation around the domain, system, data and deployment packages, the checks they enable and a mapping to ArchiMate."
+  "The Specy Enterprise Architecture metamodel, verbatim (draft): the enterprise scope that wraps the bounded-context models — strategy, organization, governance and transformation around the product, domain, system and data packages, the views and checks they enable and a mapping to ArchiMate."

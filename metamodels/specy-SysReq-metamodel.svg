@@ -10,6 +10,7 @@
 <g class="edges">
 <path class="c" stroke-width="2.5" d="M212.0,560.0 C212.0,504.0 252.0,504.0 252.0,448.0"/>
 <path class="c" stroke-width="2.5" d="M212.0,668.0 C212.0,744.0 220.0,744.0 220.0,820.0"/>
+<path class="c" stroke-width="2.5" d="M380.0,877.0 C460.0,877.0 460.0,808.8 540.0,808.8"/>
 <path class="c" stroke-width="2.5" d="M440.0,614.0 C490.0,614.0 490.0,768.0 540.0,768.0"/>
 <path class="c" stroke-width="2.5" d="M654.0,836.0 C654.0,918.0 490.0,918.0 490.0,1000.0"/>
 <path class="c" stroke-width="2.5" d="M806.0,836.0 C806.0,918.0 830.0,918.0 830.0,1000.0"/>
@@ -32,7 +33,8 @@
 </g>
 <g class="cards">
 <text class="r" font-size="28.65" text-anchor="start" x="262.0" y="480.0">1</text>
-<text class="r" font-size="28.65" text-anchor="start" x="230.0" y="810.0">0..1</text>
+<text class="r" font-size="28.65" text-anchor="start" x="230.0" y="810.0">0..n</text>
+<text class="r" font-size="28.65" text-anchor="end" x="531.0" y="800.8">0..n</text>
 <text class="r" font-size="28.65" text-anchor="end" x="531.0" y="760.0">1..n</text>
 <text class="r" font-size="28.65" text-anchor="start" x="500.0" y="990.0">0..1</text>
 <text class="r" font-size="28.65" text-anchor="start" x="840.0" y="990.0">0..n</text>
@@ -66,11 +68,11 @@
 <text class="b" font-size="45.1" text-anchor="middle" x="250" y="621">Requirement Set</text>
 <text class="r" font-size="21.5" text-anchor="middle" x="250" y="654">prd-source (path to the PRD file)</text>
 </g>
-<g class="node" data-anchor="requirement-set" data-label="Module">
+<g class="node" data-anchor="module" data-label="Module">
 <path fill="#fbfbfb" stroke="#1b2935" stroke-width="2" d="M67.5,820 Q60,820 60,827.5 L60,926.5 Q60,934 67.5,934 L372.5,934 Q380,934 380,926.5 L380,827.5 Q380,820 372.5,820 Z"/>
 <text class="b" font-size="28.65" text-anchor="middle" x="220" y="860">Module</text>
-<text class="r" font-size="21.5" text-anchor="middle" x="220" y="888">the domain module whose</text>
-<text class="r" font-size="21.5" text-anchor="middle" x="220" y="916">interface realizes the set</text>
+<text class="r" font-size="21.5" text-anchor="middle" x="220" y="888">groups the requirements one</text>
+<text class="r" font-size="21.5" text-anchor="middle" x="220" y="916">domain module will realize</text>
 </g>
 <g class="node" data-anchor="requirement" data-label="Requirement">
 <path fill="#fbfbfb" stroke="#1b2935" stroke-width="2" d="M547.5,700 Q540,700 540,707.5 L540,828.5 Q540,836 547.5,836 L912.5,836 Q920,836 920,828.5 L920,707.5 Q920,700 912.5,700 Z"/>

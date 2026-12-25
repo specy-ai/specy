@@ -9,7 +9,7 @@ B, E = d.box, d.edge
 # --- left: scope, requirement set, the requirement hub, provenance and relations
 B("scope", 60, 300, "Bounded Context\nor Organization", w=320, sub="scope of a set and its requirements", anchor="scoping")
 B("reqset", 60, 560, "Requirement Set", w=380, kind="hub", sub="prd-source (path to the PRD file)", anchor="requirement-set")
-B("module", 60, 820, "Module", w=320, sub="the domain module whose interface realizes the set", anchor="requirement-set")
+B("module", 60, 820, "Module", w=320, sub="groups the requirements one domain module will realize", anchor="module")
 B("requirement", 540, 700, "Requirement", w=380, kind="hub", sub=["REQ-XXX-NNN · Statement, Pattern,", "Rationale, Priority (MoSCoW)"])
 B("prdelem", 340, 1000, "PRD Element", w=300, sub="Feature FEAT-NNN, User Story US-NNN, Acceptance Criterion AC-NNN-NN, Goal, Constraint", anchor="requirement")
 B("related", 680, 1000, "Related\nRequirement", w=300, sub="depends on, conflicts with, decomposed into", anchor="requirement")
@@ -56,7 +56,8 @@ for i, l in enumerate(("Build", "Check", "Observe")):
 
 # --- edges
 E("reqset", "scope", "1", src_side="top", dst_side="bottom", src_t=0.4, dst_t=0.6)
-E("reqset", "module", "0..1", src_side="bottom", dst_side="top", src_t=0.4, dst_t=0.5)
+E("reqset", "module", "0..n", src_side="bottom", dst_side="top", src_t=0.4, dst_t=0.5)
+E("module", "requirement", "0..n", dst_t=0.8)
 E("reqset", "requirement", "1..n", src_t=0.5, dst_t=0.5)
 E("requirement", "prdelem", "0..1", src_side="bottom", dst_side="top", src_t=0.3, dst_t=0.5)
 E("requirement", "related", "0..n", src_side="bottom", dst_side="top", src_t=0.7, dst_t=0.5)

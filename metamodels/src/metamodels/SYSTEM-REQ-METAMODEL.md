@@ -15,6 +15,7 @@
       - [Complex](#complex)
   - [Requirement](#requirement)
   - [Requirement Set](#requirement-set)
+  - [Module](#module)
   - [Traceability](#traceability)
     - [Satisfaction roles](#satisfaction-roles)
   - [Integration with verification loops](#integration-with-verification-loops)
@@ -183,6 +184,7 @@ Relations:
 - 0..n "conflicts with" relation with other requirements (explicit tension: both requirements cannot be fully satisfied simultaneously — the model must document the resolution strategy)
 - 0..n "decomposed into" relation with other requirements (an organization-level requirement creates derived obligations on context-level requirements that collectively satisfy it)
 - 0..1 "belongs to" relation with a requirement set
+- 0..1 "grouped in" relation with a module (a module of the set the requirement belongs to; a requirement written directly in its set is in none)
 
 
 ## Requirement Set
@@ -193,12 +195,29 @@ A requirement set has:
 - **prd-source** (optional): the relative path to the product requirements file from which this set's requirements were derived. When present, the `source` field on individual requirements references elements inside this file. Multiple `prd-source` declarations are allowed when product requirements span several files.
 
 Relations:
-- 1..n "contains" relation with requirements
+- 1..n "contains" relation with requirements (written directly in the set, or grouped in its modules)
+- 0..n "divided into" relation with modules (see [Module](#module))
 - 0..1 "maps to" relation with a module (the module whose interface realizes this set; organization-scoped sets have no module mapping)
 - 1..1 "scoped to" relation with a bounded context or the organization (mirroring Requirement's scoping: a functional set scopes to a bounded context; a set of cross-cutting NFRs scopes to the organization)
 
 **Scope coherence**: a requirement contained in a set inherits the set's scope — in the DSL, `scoped-to` is written once on the set, never on individual requirements. A requirement declares its own scope directly only when it belongs to no set. Consequently an organization-scoped requirement lives in an organization-scoped set (or in none), and mixing organization-scoped and context-scoped requirements in one set is impossible by construction.
 
+
+## Module
+
+A module groups, inside a requirement set, the requirements that the same module of the domain model will realize. It is named after that domain module (DOMAIN-METAMODEL.md, Module), so that the grouping of the requirements announces the structure of the model that satisfies them.
+
+A module is optional. A set holds its requirements directly, in modules, or both, in any order: a set that maps to one domain module needs none, and a set whose requirements fall into several domain modules has one module for each.
+
+A module has:
+- **name**: the name of the domain module its requirements fall into.
+
+A module declares no scope and no `prd-source`: its requirements inherit the scope of the set that contains the module, as the requirements written directly in the set do.
+
+Relations:
+- 1..1 "belongs to" relation with a requirement set
+- 0..n "groups" relation with requirements
+- 0..1 "named after" relation with a module of the domain model (the module the requirements fall into; absent while the domain model does not declare it yet)
 
 ## Traceability
 
@@ -364,5 +383,3 @@ Some cross-cutting NFRs may not be realizable by domain model elements at all �
 | **Build** | Derived context-level requirements guide infrastructure choices (database encryption, circuit breaker configuration, monitoring setup). The builder reads the requirement and knows *what* quality bar to meet. |
 | **Check** | The checker verifies that each derived context-level requirement is either referenced by a domain element's `satisfies` list or acknowledged as infrastructure-only. Requirements with no domain-level `satisfies` reference and no infrastructure acknowledgment are gaps. |
 | **Observe** | Cross-cutting NFRs are the primary targets of the Observe loop. Availability SLAs are monitored via uptime dashboards. Latency budgets are tracked via distributed tracing. Compliance obligations are verified via periodic audits. The Observe loop detects drift between declared NFRs and actual system behavior. |
-
-

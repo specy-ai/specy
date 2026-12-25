@@ -931,3 +931,118 @@ Three skills will operate on `.arch` files, mirroring the domain skill set:
 1. **`architecture-design`** — produce a `.arch` model from a `.sysreq` (incl. NFRs) and a `.domain`. At level 0 it also maps an organization's landscape from interviews, landscape diagrams and integration inventories, with or without a domain model, then details the systems that will be built.
 2. **`architecture-extract-from-code`** — reverse-engineer a `.arch` model from an existing codebase. From one codebase it recovers levels 1 to 3 of one system. From several systems it also writes the level-0 organization file: the dependencies and flows that integration code reveals (API clients, file jobs, connectors), and — only where the sources evidence them — `masters`, patterns and criticality, which are business statements it lists for confirmation.
 3. **`architecture-build-code`** — generate stack-specific code from a `.arch` model plus a stack-binding artifact. Level 0 generates nothing by itself: black-box systems have no code of ours, and the flows of a detailed system reach code through the connectors that realize them.
+
+## Concepts and relations
+
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `SOFTWARE-ARCHITECTURE-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Architecture](#architecture-root) | `architecture` | | |
+| [Organization](#organization) | `organization` | | |
+| [Area](#area) | `area` | | |
+| [Phase](#phase) | `phase` | | |
+| [System](#system) | `system` | | |
+| [Hotspot](#hotspot) | `hotspot` | | |
+| [Dependency](#dependency) | `dependency` | | |
+| [Flow](#flow) | `flow` | | |
+| [Concept Reference](#concept-reference) | `concept reference` | | |
+| [Person](#person-actor) | `person` | | |
+| [External System](#external-system) | `external system` | | |
+| [Bounded Context](#bounded-context) | `bounded context` | | |
+| [Container](#level-2--container) | `container` | | |
+| [Component](#level-3--component) | `component` | | |
+| [Interface](#interface) | `interface` | | |
+| [Operation](#operation) | `operation` | | |
+| [Argument](#argument) | `argument` | | |
+| [Type](#type-system-thrift-inspired) | | | |
+| [Message Type](#channels-first-class-async) | | Type | |
+| [Struct](#struct) | `struct` | Message Type | |
+| [Enum](#enum) | `enum` | Type | |
+| [Typedef](#typedef) | `typedef` | Type | |
+| [Union](#union) | `union` | Type | |
+| [Exception](#exception) | `exception` | Type | |
+| [Imported Value Type](#importing-domain-types) | `import value type` | Type | |
+| [Imported Event](#importing-domain-types) | `import event` | Message Type | |
+| [Connector](#connector) | `connector` | | |
+| [Channel](#channels-first-class-async) | `channel` | | |
+| [Environment](#environment) | `environment` | | |
+| [Node](#node) | `node` | | |
+| [Resource](#resource) | `resource` | | |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Architecture | `contains` | System | 1 | containment |
+| Architecture | `contains` | Person, External System | 0..n | containment |
+| Organization | `contains` | System | 1..n | containment |
+| Organization | `contains` | Phase, Area, Person, External System, Dependency | 0..n | containment |
+| Organization | `corresponds-to` | domain:Organization | 0..1 | link |
+| System | `contains` | Hotspot, Container, Interface, Type, Bounded Context, Channel, Connector, Environment | 0..n | containment |
+| System | `sits-in` | Area | 0..1 | link |
+| System | `used-by` | Person | 0..n | link |
+| System, External System | `masters` | domain:Entity, domain:Aggregate, domain:Read-only Entity | 0..n | link |
+| System | `handles` | domain:Entity, domain:Aggregate, domain:Read-only Entity, domain:Value Type, domain:Enum, domain:Event, domain:External Event | 0..n | link |
+| System | `realizes` | domain:Bounded Context | 0..n | link |
+| System | `detailed-in` | Architecture | 0..1 | link |
+| Dependency | `contains` | Flow | 0..n | containment |
+| Dependency | `from` | System or External System | 1 | link |
+| Dependency | `to` | System or External System | 1 | link |
+| Container | `contains` | Component | 0..n | containment |
+| Interface | `contains` | Operation | 1..n | containment |
+| Interface | `realizes` | domain:Interface | 0..1 | link |
+| Operation | `contains` | Argument | 1..n | containment |
+| Operation | `returns` | Type | 1 | link |
+| Operation | `throws` | Exception | 0..n | link |
+| Environment | `contains` | Node | 0..n | containment |
+| Environment | `deploys` | Container | 0..n | link |
+| Node | `contains` | Node, Resource | 0..n | containment |
+| Node | `hosts` | Container | 0..n | link |
+| Phase | `corresponds-to` | enterprise-architecture:Plateau | 0..1 | link |
+| Hotspot | `concerns` | Flow, domain:Entity, domain:Aggregate, domain:Read-only Entity, domain:Value Type, domain:Enum, domain:Event, domain:External Event | 0..n | link |
+| Flow | `carries` | domain:Entity or domain:Aggregate or domain:Read-only Entity or domain:Value Type or domain:Enum or domain:Event or domain:External Event | 1..n | link |
+| Flow | `goes-to` | System or External System | 1 | link |
+| Flow | `timed-by` | Phase | 0..n | link |
+| Concept Reference | `attached-to` | System | 1 | link |
+| Concept Reference | `qualified-by` | domain:Bounded Context | 0..1 | link |
+| Concept Reference | `resolves-to` | domain:Entity or domain:Aggregate or domain:Read-only Entity or domain:Value Type or domain:Enum or domain:Event or domain:External Event | 0..1 | link |
+| External System | `consumes` | Interface | 0..n | link |
+| External System | `realizes` | domain:Bounded Context | 0..1 | link |
+| Bounded Context | `corresponds-to` | domain:Bounded Context | 0..1 | link |
+| Component, Container, External System | `provides` | Interface | 0..n | link |
+| Component, Container | `requires` | Interface | 0..n | link |
+| Component | `realizes` | domain:Module | 0..n | link |
+| Component | `tagged-with` | Bounded Context | 0..1 | link |
+| Component | `publishes-to` | Channel | 0..n | link |
+| Component | `subscribes-to` | Channel | 0..n | link |
+| Argument | `typed-by` | Type | 1 | link |
+| Typedef | `aliases` | Type | 1 | link |
+| Imported Value Type | `imports` | domain:Value Type | 1 | link |
+| Imported Event | `imports` | domain:Event | 1 | link |
+| Connector | `from` | Component or Container or Person or External System or System | 1 | link |
+| Connector | `to` | Component or Container or External System or System | 1 | link |
+| Channel | `hosted-on` | Container | 1 | link |
+| Channel | `carries` | Message Type | 1..n | link |
+| Resource | `instantiates` | Container | 0..1 | link |
+| Resource | `stores` | Struct, data-operation:Struct | 0..n | link |
+| (any) | `satisfies` | sysreq:Requirement | 0..n | link |
+| (any) | `realizes` | domain:Bounded Context, domain:Module, domain:Interface, domain:Event, domain:Value Type | 0..n | link |
+
+What the table does not say:
+
+- A relation the sections above state from both sides is listed once, from the side whose clause states it: an area's systems are their `sits-in`, a bounded context's components their `tagged-with`, an interface's providers and requirers their `provides`, `requires` and `consumes`, a channel's publishers and subscribers their `publishes-to` and `subscribes-to`, a phase's flow mechanisms the flows' `timed-by`, and the system an `architecture` file details is that system's `detailed-in`.
+- Three relations are derived and have no row: what a system depends on follows from its dependencies; what a person uses follows from the connectors and, at level 0, from `used-by`; the connectors that realize a flow are found by the [checks of level 0](#checks-enabled-by-level-0). The agreement of a dependency with the context map relates it to a relation of the domain metamodel, not to one of its concepts.
+- `masters`, `handles`, `carries` and `concerns` name their domain concepts through [concept references](#concept-reference), which are plain names while the organization declares no domain source. A carried concept may be followed by the concept it becomes in the receiver (`as`). A read-only entity is mastered only by the system its `sourced-from` names, and a concept by at most one system.
+- A flow goes to the downstream system of its dependency unless it names the other end. A dependency has at least one end that is a system of the organization, and its two ends differ.
+- Each `timed-by` carries the mechanism that holds in that phase; a `deploys` or a `hosts` may carry a replica count; a `publishes-to` names the message type published; either end of a connector may also name an interface of the element it names, which makes that end a port. The patterns and criticality of a dependency, and the protocol and style of a connector, are attributes.
+- `realizes` is listed for every concept, as the [Convention](#convention) gives it, and again for the four concepts whose sections say what they realize; those rows narrow the general one. The realized element of an external system may also be an external-event source.
+- The system in focus of an `architecture` file contains at least one container; a system of an organization contains hotspots, may be a black box, and contains none of the other members when it is `detailed-in` another file. An external system of that file whose name matches a system of the organization is that system.
+- A message type is a struct or an imported domain event. A type is also a primitive or a container type, which no element declares, and an operation may return `void` in place of a type. The fields of a struct or an exception, each typed by a type, and the members of a union or an enum are parts of their type, not concepts of the table.
+- The domain sources and the requirements source of a root are file paths, not concepts.

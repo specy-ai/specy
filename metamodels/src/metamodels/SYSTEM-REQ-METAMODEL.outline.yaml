@@ -1,0 +1,24 @@
+# Outline of the Requirement metamodel: its concepts and relations, without the prose.
+# Generated from SYSTEM-REQ-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: sysreq
+title: Requirement metamodel
+source: https://specy.ai/reference/sysreq/metamodel.md
+concepts:
+  Requirement Set: {anchor: requirement-set, keyword: requirements}
+  Module: {anchor: module, keyword: module}
+  Requirement: {anchor: requirement, keyword: requirement}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Requirement Set:
+    - [contains, Module, "0..n", containment]
+    - [contains, Requirement, "0..n", containment]
+    - [scoped-to, ["domain:Bounded Context", "domain:Organization"], "1", link]
+    - [maps-to, "domain:Module", "0..1", link]
+  Module:
+    - [contains, Requirement, "0..n", containment]
+    - [named-after, "domain:Module", "0..1", link]
+  Requirement:
+    - [scoped-to, ["domain:Bounded Context", "domain:Organization"], "0..1", link]
+    - [sourced-from, ["prd:Feature", "prd:User Story", "prd:Acceptance Criterion", "prd:Constraint", "prd:Goal"], "0..1", link]
+    - [depends-on, Requirement, "0..n", link]
+    - [conflicts-with, Requirement, "0..n", link]
+    - [decomposed-into, Requirement, "0..n", link]

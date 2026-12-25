@@ -1,0 +1,155 @@
+# Outline of the Software Architecture metamodel: its concepts and relations, without the prose.
+# Generated from SOFTWARE-ARCHITECTURE-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: architecture
+title: Software Architecture metamodel
+source: https://specy.ai/reference/architecture/metamodel.md
+concepts:
+  Architecture: {anchor: architecture-root, keyword: architecture}
+  Organization: {anchor: organization, keyword: organization}
+  Area: {anchor: area, keyword: area}
+  Phase: {anchor: phase, keyword: phase}
+  System: {anchor: system, keyword: system}
+  Hotspot: {anchor: hotspot, keyword: hotspot}
+  Dependency: {anchor: dependency, keyword: dependency}
+  Flow: {anchor: flow, keyword: flow}
+  Concept Reference: {anchor: concept-reference, keyword: concept reference}
+  Person: {anchor: person-actor, keyword: person}
+  External System: {anchor: external-system, keyword: external system}
+  Bounded Context: {anchor: bounded-context, keyword: bounded context}
+  Container: {anchor: level-2--container, keyword: container}
+  Component: {anchor: level-3--component, keyword: component}
+  Interface: {anchor: interface, keyword: interface}
+  Operation: {anchor: operation, keyword: operation}
+  Argument: {anchor: argument, keyword: argument}
+  Type: {anchor: type-system-thrift-inspired}
+  Message Type: {anchor: channels-first-class-async, specializes: Type}
+  Struct: {anchor: struct, keyword: struct, specializes: Message Type}
+  Enum: {anchor: enum, keyword: enum, specializes: Type}
+  Typedef: {anchor: typedef, keyword: typedef, specializes: Type}
+  Union: {anchor: union, keyword: union, specializes: Type}
+  Exception: {anchor: exception, keyword: exception, specializes: Type}
+  Imported Value Type: {anchor: importing-domain-types, keyword: import value type, specializes: Type}
+  Imported Event: {anchor: importing-domain-types, keyword: import event, specializes: Message Type}
+  Connector: {anchor: connector, keyword: connector}
+  Channel: {anchor: channels-first-class-async, keyword: channel}
+  Environment: {anchor: environment, keyword: environment}
+  Node: {anchor: node, keyword: node}
+  Resource: {anchor: resource, keyword: resource}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Architecture:
+    - [contains, System, "1", containment]
+    - [contains, Person, "0..n", containment]
+    - [contains, External System, "0..n", containment]
+  Organization:
+    - [contains, System, "1..n", containment]
+    - [contains, Phase, "0..n", containment]
+    - [contains, Area, "0..n", containment]
+    - [contains, Person, "0..n", containment]
+    - [contains, External System, "0..n", containment]
+    - [contains, Dependency, "0..n", containment]
+    - [corresponds-to, "domain:Organization", "0..1", link]
+  System:
+    - [contains, Hotspot, "0..n", containment]
+    - [contains, Container, "0..n", containment]
+    - [contains, Interface, "0..n", containment]
+    - [contains, Type, "0..n", containment]
+    - [contains, Bounded Context, "0..n", containment]
+    - [contains, Channel, "0..n", containment]
+    - [contains, Connector, "0..n", containment]
+    - [contains, Environment, "0..n", containment]
+    - [sits-in, Area, "0..1", link]
+    - [used-by, Person, "0..n", link]
+    - [masters, "domain:Entity", "0..n", link]
+    - [masters, "domain:Aggregate", "0..n", link]
+    - [masters, "domain:Read-only Entity", "0..n", link]
+    - [handles, "domain:Entity", "0..n", link]
+    - [handles, "domain:Aggregate", "0..n", link]
+    - [handles, "domain:Read-only Entity", "0..n", link]
+    - [handles, "domain:Value Type", "0..n", link]
+    - [handles, "domain:Enum", "0..n", link]
+    - [handles, "domain:Event", "0..n", link]
+    - [handles, "domain:External Event", "0..n", link]
+    - [realizes, "domain:Bounded Context", "0..n", link]
+    - [detailed-in, Architecture, "0..1", link]
+  External System:
+    - [masters, "domain:Entity", "0..n", link]
+    - [masters, "domain:Aggregate", "0..n", link]
+    - [masters, "domain:Read-only Entity", "0..n", link]
+    - [consumes, Interface, "0..n", link]
+    - [realizes, "domain:Bounded Context", "0..1", link]
+    - [provides, Interface, "0..n", link]
+  Dependency:
+    - [contains, Flow, "0..n", containment]
+    - [from, [System, External System], "1", link]
+    - [to, [System, External System], "1", link]
+  Container:
+    - [contains, Component, "0..n", containment]
+    - [provides, Interface, "0..n", link]
+    - [requires, Interface, "0..n", link]
+  Interface:
+    - [contains, Operation, "1..n", containment]
+    - [realizes, "domain:Interface", "0..1", link]
+  Operation:
+    - [contains, Argument, "1..n", containment]
+    - [returns, Type, "1", link]
+    - [throws, Exception, "0..n", link]
+  Environment:
+    - [contains, Node, "0..n", containment]
+    - [deploys, Container, "0..n", link]
+  Node:
+    - [contains, Node, "0..n", containment]
+    - [contains, Resource, "0..n", containment]
+    - [hosts, Container, "0..n", link]
+  Phase:
+    - [corresponds-to, "enterprise-architecture:Plateau", "0..1", link]
+  Hotspot:
+    - [concerns, Flow, "0..n", link]
+    - [concerns, "domain:Entity", "0..n", link]
+    - [concerns, "domain:Aggregate", "0..n", link]
+    - [concerns, "domain:Read-only Entity", "0..n", link]
+    - [concerns, "domain:Value Type", "0..n", link]
+    - [concerns, "domain:Enum", "0..n", link]
+    - [concerns, "domain:Event", "0..n", link]
+    - [concerns, "domain:External Event", "0..n", link]
+  Flow:
+    - [carries, ["domain:Entity", "domain:Aggregate", "domain:Read-only Entity", "domain:Value Type", "domain:Enum", "domain:Event", "domain:External Event"], "1..n", link]
+    - [goes-to, [System, External System], "1", link]
+    - [timed-by, Phase, "0..n", link]
+  Concept Reference:
+    - [attached-to, System, "1", link]
+    - [qualified-by, "domain:Bounded Context", "0..1", link]
+    - [resolves-to, ["domain:Entity", "domain:Aggregate", "domain:Read-only Entity", "domain:Value Type", "domain:Enum", "domain:Event", "domain:External Event"], "0..1", link]
+  Bounded Context:
+    - [corresponds-to, "domain:Bounded Context", "0..1", link]
+  Component:
+    - [provides, Interface, "0..n", link]
+    - [requires, Interface, "0..n", link]
+    - [realizes, "domain:Module", "0..n", link]
+    - [tagged-with, Bounded Context, "0..1", link]
+    - [publishes-to, Channel, "0..n", link]
+    - [subscribes-to, Channel, "0..n", link]
+  Argument:
+    - [typed-by, Type, "1", link]
+  Typedef:
+    - [aliases, Type, "1", link]
+  Imported Value Type:
+    - [imports, "domain:Value Type", "1", link]
+  Imported Event:
+    - [imports, "domain:Event", "1", link]
+  Connector:
+    - [from, [Component, Container, Person, External System, System], "1", link]
+    - [to, [Component, Container, External System, System], "1", link]
+  Channel:
+    - [hosted-on, Container, "1", link]
+    - [carries, Message Type, "1..n", link]
+  Resource:
+    - [instantiates, Container, "0..1", link]
+    - [stores, Struct, "0..n", link]
+    - [stores, "data-operation:Struct", "0..n", link]
+  "(any)":
+    - [satisfies, "sysreq:Requirement", "0..n", link]
+    - [realizes, "domain:Bounded Context", "0..n", link]
+    - [realizes, "domain:Module", "0..n", link]
+    - [realizes, "domain:Interface", "0..n", link]
+    - [realizes, "domain:Event", "0..n", link]
+    - [realizes, "domain:Value Type", "0..n", link]

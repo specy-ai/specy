@@ -27,6 +27,9 @@
   - [Traceability to system requirements](#traceability-to-system-requirements)
     - [Feature-to-requirement coverage](#feature-to-requirement-coverage)
     - [Impact analysis](#impact-analysis)
+  - [Concepts and relations](#concepts-and-relations)
+    - [Concept table](#concept-table)
+    - [Relation table](#relation-table)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -482,4 +485,74 @@ Product decision changes
         → Which code realizes those elements?
 ```
 
+## Concepts and relations
 
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `PRODUCT-REQ-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Product](#product) | `product` | | |
+| [Problem Statement](#problem-statement) | `problem` | | |
+| [Supporting Evidence](#supporting-evidence) | `evidence` | | |
+| [Persona](#persona) | `persona` | | |
+| [Job](#job) | `job` | | |
+| [Desired Outcome](#desired-outcome) | `desired outcome` | | |
+| [Goal](#goal) | `goal` | | |
+| [Success Metric](#success-metric) | `metric` | | |
+| [Hypothesis](#hypothesis) | `hypothesis` | | `proposed`, `testing`, `validated`, `invalidated`, `inconclusive` |
+| [Feature](#feature) | `feature` | | `proposed`, `accepted`, `in-progress`, `delivered`, `deferred`, `rejected` |
+| [User Story](#user-story) | `story` | | |
+| [Acceptance Criterion](#user-story) | `acceptance criterion` | | |
+| [User Journey](#user-journey) | `journey` | | |
+| [Journey Step](#journey-step) | `step` | | |
+| [Assumption](#assumption) | `assumption` | | `unvalidated`, `validated`, `invalidated` |
+| [Risk](#risk) | `risk` | | |
+| [Constraint](#constraint) | `constraint` | | |
+| [Open Question](#open-question) | `open-question` | | `open`, `investigating`, `resolved`, `deferred` |
+| [Release](#release) | `release` | | `planned`, `in-progress`, `shipped`, `cancelled` |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Product | `contains` | Problem Statement | 1 | containment |
+| Product | `contains` | Persona, Goal | 1..n | containment |
+| Product | `contains` | Supporting Evidence, Job, Hypothesis, Feature, User Journey, Release, Assumption, Risk, Constraint, Open Question | 0..n | containment |
+| Job | `contains` | Desired Outcome | 1..n | containment |
+| Goal | `contains` | Success Metric | 1..n | containment |
+| Feature | `contains` | User Story | 1..n | containment |
+| User Story | `contains` | Acceptance Criterion | 0..n | containment |
+| User Journey | `contains` | Journey Step | 1..n | containment |
+| Supporting Evidence | `supports` | Problem Statement, Goal, Feature | 0..n | link |
+| Job | `performed-by` | Persona | 1 | link |
+| Job | `related-to` | Job | 0..n | link |
+| Desired Outcome | `informs` | Success Metric | 0..n | link |
+| Hypothesis | `proposes` | Feature | 1 | link |
+| Hypothesis | `predicts-movement-on` | Goal or Success Metric | 1 | link |
+| Hypothesis | `supported-by` | Supporting Evidence | 0..n | link |
+| Feature | `serves` | Persona | 1 | link |
+| Feature | `addresses` | Job | 0..n | link |
+| Feature | `advances` | Goal | 0..n | link |
+| Feature | `tested-by` | Hypothesis | 0..1 | link |
+| User Story | `told-from-perspective-of` | Persona | 1 | link |
+| User Journey | `walked-by` | Persona | 1 | link |
+| User Journey | `spans` | Feature | 0..n | link |
+| Journey Step | `involves` | Feature | 0..n | link |
+| Assumption | `underpins` | Feature | 0..n | link |
+| Risk | `threatens` | Feature, Goal | 0..n | link |
+| Constraint | `constrains` | Feature, Goal | 0..n | link |
+| Open Question | `blocks` | Feature, Goal | 0..n | link |
+| Release | `includes` | Feature | 1..n | link |
+| Release | `depends-on` | Release | 0..n | link |
+
+What the table does not say:
+
+- A relation the sections above state from both sides is listed once, from the side that declares it: a persona's jobs, stories and journeys are the `performed-by`, `told-from-perspective-of` and `walked-by` of those elements; a goal's features are their `advances`; a feature's release is the release's `includes`.
+- `Feature serves Persona` is the feature's **persona** attribute, and the product's supporting evidence, jobs and hypotheses are contained by it as the language declares them, though the Product section does not list them.
+- The system requirements sourced by a feature, a story or a criterion are derived from the requirements' `source` ([Traceability to system requirements](#traceability-to-system-requirements)): the relation is in the system requirement metamodel's table.

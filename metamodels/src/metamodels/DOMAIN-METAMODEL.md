@@ -73,6 +73,9 @@
   - [Software System's Message Surface](#software-systems-message-surface)
     - [Inbound communication (System is Driven)](#inbound-communication-system-is-driven)
     - [Outbound Communication (System is Driving)](#outbound-communication-system-is-driving)
+  - [Concepts and relations](#concepts-and-relations)
+    - [Concept table](#concept-table)
+    - [Relation table](#relation-table)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -1049,3 +1052,126 @@ The system handles commands and queries, and consumes events from upstream depen
 Direction: System → Collaborators
 Dispatched outputs: Events, Commands, Queries.
 The system publishes its own events and invokes commands or queries on external dependencies.
+
+## Concepts and relations
+
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `DOMAIN-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Organization](#organization) | `organization` | | |
+| [Subdomain](#subdomain) | `subdomain` | | |
+| [Bounded Context](#bounded-context) | `context` | | |
+| [Module](#module) | `module` | | |
+| [Interface](#interface) | `api interface`, `spi interface` | | |
+| [Operation](#operation) | `operation` | | |
+| [Command](#command) | `command` | | |
+| [Query](#query) | `query` | | |
+| [Reaction](#reaction) | `reaction` | | |
+| [Entity](#entity) | `entity` | | |
+| [Read-only Entity](#read-only-entity-master-data) | `read-only entity` | Entity | |
+| [Aggregate](#aggregate) | `aggregate` | Entity | |
+| [State machine](#state-machine) | `state machine` | | |
+| [State](#state-machine) | `state` | | |
+| [Transition](#state-machine) | `transition` | | |
+| [Value Type](#value-type) | `value` | | |
+| [Enum](#enums-referential) | `enum` | | |
+| [Event](#event) | | | |
+| [Internal Event](#internal-event) | `event` | Event | |
+| [External Event](#external-event) | `external event` | Event | |
+| [Error Event](#error-event) | `error event` | Event | |
+| [Temporal Event](#temporal-event) | `temporal event` | Event | |
+| [Domain Service](#domain-service) | `domain service` | | |
+| [Application Service](#application-service) | `application service` | | |
+| [Infrastructure Service](#infrastructure-service) | `infrastructure service` | | |
+| [Repository](#repository) | `repository`, `read-only repository` | Infrastructure Service | |
+| [Property](#property---invariant-condition--agreement) | | | |
+| [Invariant](#invariant) | `invariant` | Property | |
+| [Condition](#condition-precondition-and-postcondition) | | Property | |
+| [Precondition](#precondition) | `precondition` | Condition | |
+| [Postcondition](#postcondition) | `postcondition` | Condition | |
+| [Agreement](#agreement) | `agreement` | Property | |
+| [Reconciliation](#reconciliation) | `reconciliation` | | |
+| [Escalation chain](#escalation-chain) | `escalation chain` | | |
+| [Escalation step](#escalation-chain) | `escalation step` | | |
+| [Finding](#findings) | `finding` | | |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Organization | `contains` | Bounded Context | 1..n | containment |
+| Organization | `contains` | Subdomain | 0..n | containment |
+| Bounded Context | `contains` | Module | 0..n | containment |
+| Bounded Context | `models` | Subdomain | 1..n | link |
+| Bounded Context | `map` | Bounded Context | 0..n | link |
+| Module | `contains` | Interface, Command, Query, Reaction, Entity, Value Type, Enum, Event, Domain Service, Application Service, Infrastructure Service, Invariant, Agreement | 0..n | containment |
+| Module | `exposes` | Interface | 0..n | link |
+| Module | `depends-on` | Interface, Module | 0..n | link |
+| Interface | `exposes` | Operation | 1..n | link |
+| Interface | `exposes-from` | Entity, Domain Service, Application Service | 0..n | link |
+| Interface | `used-by` | Operation | 0..n | link |
+| Entity | `contains` | State machine | 0..n | containment |
+| Entity, Value Type | `contains` | Operation | 0..n | containment |
+| Domain Service, Application Service, Infrastructure Service | `contains` | Operation | 1..n | containment |
+| Entity | `relates-to` | Entity | 0..n | association |
+| Read-only Entity | `sourced-from` | Bounded Context | 0..1 | link |
+| Read-only Entity | `copies` | Entity | 0..1 | link |
+| Read-only Entity | `projected-by` | Infrastructure Service | 0..1 | link |
+| Aggregate | `contains` | Entity | 0..n | link |
+| State machine | `contains` | State | 1..n | containment |
+| State machine | `contains` | Transition | 0..n | containment |
+| Transition | `connects` | State | 1..2 | link |
+| Transition | `triggered-by` | Operation | 1 | link |
+| Transition | `raises` | Event | 0..n | link |
+| Operation, Transition | `contains` | Precondition, Postcondition | 0..n | containment |
+| Operation | `handles` | Command | 0..1 | link |
+| Operation | `emits` | Event | 0..n | link |
+| Operation | `calls` | Operation | 0..n | link |
+| Precondition | `raises` | Error Event | 0..1 | link |
+| Command | `produces` | Event | 1..n | link |
+| Query | `reads-from` | Repository | 1 | link |
+| Reaction | `triggered-by` | Event | 1..n | link |
+| Reaction | `effects` | Command | 1 | link |
+| Event | `caused-by` | Command or Query | 0..1 | link |
+| Event | `about` | Entity | 0..1 | link |
+| External Event | `sourced-from` | Bounded Context | 0..1 | link |
+| Temporal Event | `references` | Event | 0..1 | link |
+| Value Type | `composes` | Value Type | 0..n | link |
+| Value Type | `embedded-in` | Entity | 0..n | link |
+| Enum | `references` | Value Type | 0..1 | link |
+| Domain Service | `calls` | Infrastructure Service | 0..n | link |
+| Application Service | `delegates-to` | Domain Service, Entity | 0..n | link |
+| Application Service | `exposed-by` | Interface | 1 | link |
+| Infrastructure Service | `described-by` | Interface | 1 | link |
+| Infrastructure Service | `used-by` | Operation | 0..n | link |
+| Repository | `derived-from` | Entity | 1 | link |
+| Invariant | `scoped-to` | Entity or Value Type or State | 1 | link |
+| Invariant | `issues` | Command | 0..1 | link |
+| Agreement | `contains` | Reconciliation | 1 | containment |
+| Agreement | `involves` | Aggregate | 2..n | link |
+| Reconciliation | `contains` | Escalation chain | 0..1 | containment |
+| Reconciliation | `listens-to` | Event | 0..n | link |
+| Reconciliation | `issues` | Command | 1..n | link |
+| Escalation chain | `contains` | Escalation step | 1..n | containment |
+| Escalation step | `issues` | Command | 0..n | link |
+| Finding | `is-about` | (any) | 1 | link |
+| (any) | `satisfies` | sysreq:Requirement | 0..n | link |
+
+What the table does not say:
+
+- A relation the sections above state from both sides is listed once: the interfaces of an operation are the interfaces' `exposes`, the operation that raises an internal or an error event is that operation's `emits`, the reactions of an event are the reactions' `triggered-by`, the repository of an entity is the repository's `derived-from`, the invariants of an entity are the invariants' `scoped-to`, the queries of a repository are their `reads-from`, the contexts of a subdomain are their `models`, and the SPI interface `describes` the infrastructure service that is `described-by` it.
+- The `triggers` and `targets` of a command are derived from the `handles` of the operation, and are not listed.
+- Some relations hold for one role or one flavor only, which is why they start at zero: `exposes-from` is for an API interface and `used-by` for an SPI one; a module `exposes` API interfaces and `depends-on` SPI ones; an application service is `exposed-by` an API interface and an infrastructure service `described-by` an SPI one; `references` is for a relative temporal event (an absolute one references an entity field, a recurring one a schedule expression); `projected-by` is for an asynchronous projection.
+- A read-only entity and an external event have exactly one source, a bounded context or an external system; an external system is no concept of this metamodel. A context `models` subdomains when its organization declares some.
+- An operation `emits` internal and error events: an external event originates upstream, and a temporal event fires from its anchor.
+- The entities an aggregate `contains` belong to a module, as every entity does: the aggregate names them, so the relation is a `link` and not a nesting.
+- A subdomain has no `satisfies` list.
+- What the sections above give a concept as a value is in neither table: the conformance level of a bounded context, the position and the pattern of a `map` entry, the classification of a subdomain, the role of an interface, the sync pattern of a read-only entity, the enforcement of an invariant, the guard of a reaction, of a temporal event or of an effect, the fields, the enum values. Nor are the instances an operation creates and the state it sets.
+- In an `observed` context, `sourced-from`, `reads-from`, `derived-from`, `references` of a temporal event and `issues` of an invariant may be absent ([Conformance levels](#conformance-levels)).

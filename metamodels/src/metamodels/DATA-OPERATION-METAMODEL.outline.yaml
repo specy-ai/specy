@@ -1,0 +1,68 @@
+# Outline of the Data & Operation model metamodel: its concepts and relations, without the prose.
+# Generated from DATA-OPERATION-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: data-operation
+title: Data & Operation model metamodel
+source: https://specy.ai/reference/data-operation/metamodel.md
+concepts:
+  Model: {anchor: model, keyword: model}
+  Module: {anchor: module, keyword: module}
+  Struct: {anchor: struct, keyword: struct}
+  State: {anchor: state, keyword: state}
+  External declaration: {anchor: external-declaration}
+  External struct: {anchor: external-declaration, keyword: external struct, specializes: External declaration}
+  External module: {anchor: external-declaration, keyword: external module, specializes: External declaration}
+  Global Binding: {anchor: global-binding, keyword: global}
+  Operation: {anchor: operation, keyword: operation}
+  Entry point: {anchor: entry-point, keyword: entry operation, specializes: Operation}
+  Error signature: {anchor: error-signature, keyword: errors}
+  Precondition: {anchor: level-1--contract, keyword: requires}
+  Postcondition: {anchor: level-1--contract, keyword: ensures}
+  Flow: {anchor: level-2--flow, keyword: flow}
+  Finding: {anchor: findings, keyword: finding}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Model:
+    - [contains, Module, "1..n", containment]
+    - [contains, External declaration, "0..n", containment]
+    - [implements, ["domain:Bounded Context", "domain:Organization"], "0..1", link]
+  Module:
+    - [contains, Struct, "0..n", containment]
+    - [contains, State, "0..n", containment]
+    - [contains, Global Binding, "0..n", containment]
+    - [contains, Operation, "0..n", containment]
+    - [contains, External declaration, "0..n", containment]
+    - [implements, "domain:Module", "0..1", link]
+  Struct:
+    - [contains, State, "0..n", containment]
+    - [contains, Operation, "0..n", containment]
+    - [contains, Global Binding, "0..n", containment]
+    - [references, Struct, "0..n", link]
+    - [references, External struct, "0..n", link]
+    - [derives-from, Struct, "0..n", link]
+    - [derives-from, External struct, "0..n", link]
+    - [represents, ["domain:Entity", "domain:Value Type", "domain:Enum"], "0..1", link]
+  State:
+    - [references, Struct, "0..n", link]
+  Global Binding:
+    - [references, Struct, "0..n", link]
+    - [references, External struct, "0..n", link]
+    - [is-initialized-with, Operation, "0..1", link]
+  Operation:
+    - [contains, Error signature, "0..n", containment]
+    - [contains, Precondition, "0..n", containment]
+    - [contains, Postcondition, "0..n", containment]
+    - [contains, Flow, "0..1", containment]
+    - [attached-to, Struct, "0..1", link]
+    - [references, Struct, "0..n", link]
+    - [references, External struct, "0..n", link]
+    - [depends-on, Operation, "0..n", link]
+    - [uses, External struct, "0..n", link]
+    - [uses, External module, "0..n", link]
+    - [reads, Global Binding, "0..n", link]
+    - [writes, Global Binding, "0..n", link]
+    - [implements, "domain:Operation", "0..1", link]
+  Error signature:
+    - [corresponds-to, "domain:Error Event", "0..1", link]
+  Precondition:
+    - [signals, Error signature, "0..1", link]
+  Finding:
+    - [is-about, "(any)", "1", link]

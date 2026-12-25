@@ -1212,3 +1212,153 @@ Open:
 11. **The number of checks.** The list has grown from thirty-six to sixty-two candidate checks. Kotusev and Hohpe both warn against governance that is too heavy. Which ones make the useful minimum?
 12. **One product, one owner?** A product delivered by several teams keeps a single `owner` here, and the other teams are `contributor`. Consistency with the systems goes through ownership: the owners of the systems that realize the product are the teams that deliver it. The alternative is to allow several owners for a product, at the price of an exception to "an element has at most one `owner`".
 13. **Where enablers live.** The enabler is the only concept below enterprise scope with no Specy file behind it. Either it stays a reference into a team's backlog, or `.prd` gains it beside `release`.
+
+## Concepts and relations
+
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `ENTERPRISE-ARCHITECTURE-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Enterprise](#enterprise) | `enterprise` | | |
+| [Goal](#goal) | `goal` | | |
+| [Capability](#capability) | `capability` | | |
+| [Value Stream](#value-stream) | `value stream` | | |
+| [Metric](#metric) | `metric` | | |
+| [Team](#team) | `team` | | |
+| [Ownership](#ownership) | `ownership` | | |
+| [Interaction](#interaction) | `interaction` | | |
+| [Product](#product) | `product` | | |
+| [Release](#release) | `release` | | |
+| [Subdomain](#subdomain) | `subdomain` | | |
+| [Bounded Context](#bounded-context) | `bounded context` | | |
+| [Aggregate](#aggregate) | `aggregate` | | |
+| [System](#system) | `system` | | |
+| [Container](#container) | `container` | | |
+| [API](#api) | `api` | | |
+| [Schema](#schema) | `schema` | | |
+| [Lineage](#lineage) | `lineage` | | |
+| [Principle](#principle) | `principle` | | |
+| [Rule](#rule) | `rule` | | |
+| [Fitness Function](#fitness-function) | `fitness function` | | |
+| [Architecture Characteristic](#architecture-characteristic) | `architecture characteristic` | | |
+| [Pattern](#pattern) | `pattern` | | `candidate`, `proven`, `deprecated` |
+| [Decision](#decision) | `decision` | | `proposed`, `deferred`, `escalated`, `accepted`, `rejected`, `superseded` |
+| [Waiver](#waiver) | `waiver` | | |
+| [Technology](#technology) | `technology` | | `adopt`, `trial`, `assess`, `hold` |
+| [Practice](#practice) | `practice` | | `adopt`, `trial`, `assess`, `hold` |
+| [Plateau](#plateau) | `plateau` | | |
+| [Gap](#gap) | `gap` | | |
+| [Initiative](#initiative) | `initiative` | | `planned`, `approved`, `funded`, `completed`, `cancelled` |
+| [Milestone](#milestone) | `milestone` | | |
+| [Enabler](#enabler) | `enabler` | | `open`, `done` |
+| [View](#view) | `view` | | |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Enterprise | `contains` | Goal, Capability, Team, Plateau | 1..n | containment |
+| Enterprise | `contains` | Value Stream, Metric, Product, Architecture Characteristic, Principle, Pattern, Technology, Practice, Decision, View | 0..n | containment |
+| Capability | `contains` | Capability | 0..n | containment |
+| Team | `contains` | Ownership | 0..n | containment |
+| Product | `contains` | Release, Enabler | 0..n | containment |
+| Bounded Context | `contains` | Aggregate | 0..n | containment |
+| System | `contains` | Container | 0..n | containment |
+| Initiative | `contains` | Milestone | 1..n | containment |
+| Enterprise | `corresponds-to` | domain:Organization, architecture:Organization | 0..1 | link |
+| Goal | `refined-into` | Goal | 0..n | link |
+| Goal | `measured-by` | Metric | 0..n | link |
+| Goal | `requires` | Capability | 0..n | link |
+| Capability | `realized-by` | Subdomain, System | 0..n | link |
+| Value Stream | `has-stage` | Capability | 1..n | link |
+| Value Stream | `measured-by` | Metric | 0..n | link |
+| Team | `follows` | Practice | 0..n | link |
+| Team | `part-of` | Team | 0..1 | link |
+| Ownership | `of` | Goal or Capability or Value Stream or Metric or Subdomain or Bounded Context or System or Container or API or Schema or Principle or Rule or Fitness Function or Pattern or Decision or Technology or Practice or Initiative or Product or Architecture Characteristic or View | 1 | link |
+| Interaction | `joins` | Team | 2..2 | link |
+| Interaction | `about` | (any) | 0..n | link |
+| Product | `corresponds-to` | prd:Product | 0..1 | link |
+| Product | `realized-by` | System | 0..n | link |
+| Product | `contributes-to` | Goal | 0..n | link |
+| Product | `prioritizes` | Architecture Characteristic | 0..n | link |
+| Product | `retains` | Technology, Practice | 0..n | link |
+| Release | `corresponds-to` | prd:Release | 1 | link |
+| Release | `follows` | Release | 0..1 | link |
+| Release | `delivers` | Milestone | 0..n | link |
+| Subdomain | `corresponds-to` | domain:Subdomain | 1 | link |
+| Bounded Context | `corresponds-to` | domain:Bounded Context | 1 | link |
+| Bounded Context | `models` | Subdomain | 1..n | link |
+| Aggregate | `corresponds-to` | domain:Aggregate | 1 | link |
+| Aggregate | `mastered-as` | Schema | 0..n | link |
+| System | `corresponds-to` | architecture:System | 1 | link |
+| System | `realizes` | Bounded Context | 0..n | link |
+| System | `depends-on` | System, architecture:External System | 0..n | link |
+| System | `uses` | Technology | 0..1 | link |
+| System | `runs-on` | Technology | 0..n | link |
+| Container | `corresponds-to` | architecture:Container | 1 | link |
+| Container | `uses` | Technology | 0..1 | link |
+| API | `corresponds-to` | architecture:Interface or architecture:Channel | 1 | link |
+| API | `provided-by` | Container or System | 1 | link |
+| API | `exposes` | Schema | 0..n | link |
+| API | `follows` | Technology | 0..n | link |
+| Schema | `corresponds-to` | data-operation:Struct or architecture:Struct or architecture:Message Type | 1 | link |
+| Schema | `follows` | Technology | 0..n | link |
+| Lineage | `from` | Schema | 1 | link |
+| Lineage | `to` | Schema | 1 | link |
+| Lineage | `carried-by` | architecture:Flow or API | 0..1 | link |
+| Principle, Rule, Pattern, Technology, Practice, Plateau, Gap | `established-by` | Decision | 0..1 | link |
+| Rule | `refines` | Principle | 1..n | link |
+| Rule | `enabled-by` | System, Capability | 0..n | link |
+| Rule | `derives-from` | sysreq:Requirement | 0..n | link |
+| Fitness Function | `verifies` | Rule | 0..n | link |
+| Fitness Function | `protects` | Architecture Characteristic | 0..n | link |
+| Fitness Function | `about` | (any) | 0..n | link |
+| Fitness Function | `evaluates` | Metric | 0..1 | link |
+| Pattern | `enables` | Rule | 1..n | link |
+| Pattern | `applied-by` | (any) | 0..n | link |
+| Decision | `applies` | Principle | 0..n | link |
+| Decision | `affects` | (any) | 0..n | link |
+| Decision | `triggered-by` | (any) | 0..n | link |
+| Decision | `escalated-to` | Team | 0..1 | link |
+| Decision | `supersedes` | Decision | 0..1 | link |
+| Decision | `decided-by` | Team | 1 | link |
+| Decision | `consulted` | Team | 0..n | link |
+| Decision | `informed` | Team | 0..n | link |
+| Waiver | `exempts-from` | Rule | 1 | link |
+| Waiver | `applies-to` | (any) | 1..n | link |
+| Waiver | `granted-by` | Decision | 1 | link |
+| Waiver | `introduced-by` | Initiative | 0..1 | link |
+| Waiver | `remediated-by` | Initiative | 0..1 | link |
+| Technology | `succeeded-by` | Technology | 0..1 | link |
+| Technology | `fills` | Capability | 0..n | link |
+| Practice | `serves` | Principle | 0..n | link |
+| Practice | `enables` | Rule | 0..n | link |
+| Practice | `uses` | Technology | 0..n | link |
+| Practice | `succeeded-by` | Practice | 0..1 | link |
+| Plateau | `contains` | (any) | 0..n | link |
+| Plateau | `follows` | Plateau | 0..1 | link |
+| Plateau | `corresponds-to` | architecture:Phase | 0..1 | link |
+| Gap | `from` | Plateau | 1 | link |
+| Gap | `to` | Plateau | 1 | link |
+| Gap | `concerns` | (any) | 0..n | link |
+| Initiative | `closes` | Gap | 0..n | link |
+| Initiative | `serves` | Goal | 0..n | link |
+| Initiative | `improves` | Capability | 0..n | link |
+| Initiative | `depends-on` | Initiative | 0..n | link |
+| Initiative | `specified-by` | Product | 0..n | link |
+| Initiative | `trials` | Technology, Practice | 0..n | link |
+| Milestone | `reaches` | Plateau | 0..1 | link |
+| Milestone | `contributes` | Metric | 0..n | link |
+| Enabler | `planned-in` | Release | 0..1 | link |
+| Enabler | `informs` | Decision | 0..n | link |
+| Enabler | `trials` | Technology, Practice | 0..n | link |
+| Enabler | `contributes-to` | Initiative | 0..n | link |
+| Enabler | `remediates` | Waiver | 0..n | link |
+| Enabler | `restores` | Fitness Function | 0..n | link |
+| Enabler | `touches` | (any) | 0..n | link |

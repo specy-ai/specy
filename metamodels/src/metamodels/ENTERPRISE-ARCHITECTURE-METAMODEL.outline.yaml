@@ -1,0 +1,195 @@
+# Outline of the Enterprise Architecture metamodel: its concepts and relations, without the prose.
+# Generated from ENTERPRISE-ARCHITECTURE-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: enterprise-architecture
+title: Enterprise Architecture metamodel
+source: https://specy.ai/reference/enterprise-architecture/metamodel.md
+concepts:
+  Enterprise: {anchor: enterprise, keyword: enterprise}
+  Goal: {anchor: goal, keyword: goal}
+  Capability: {anchor: capability, keyword: capability}
+  Value Stream: {anchor: value-stream, keyword: value stream}
+  Metric: {anchor: metric, keyword: metric}
+  Team: {anchor: team, keyword: team}
+  Ownership: {anchor: ownership, keyword: ownership}
+  Interaction: {anchor: interaction, keyword: interaction}
+  Product: {anchor: product, keyword: product}
+  Release: {anchor: release, keyword: release}
+  Subdomain: {anchor: subdomain, keyword: subdomain}
+  Bounded Context: {anchor: bounded-context, keyword: bounded context}
+  Aggregate: {anchor: aggregate, keyword: aggregate}
+  System: {anchor: system, keyword: system}
+  Container: {anchor: container, keyword: container}
+  API: {anchor: api, keyword: api}
+  Schema: {anchor: schema, keyword: schema}
+  Lineage: {anchor: lineage, keyword: lineage}
+  Principle: {anchor: principle, keyword: principle}
+  Rule: {anchor: rule, keyword: rule}
+  Fitness Function: {anchor: fitness-function, keyword: fitness function}
+  Architecture Characteristic: {anchor: architecture-characteristic, keyword: architecture characteristic}
+  Pattern: {anchor: pattern, keyword: pattern, statuses: [candidate, proven, deprecated]}
+  Decision: {anchor: decision, keyword: decision, statuses: [proposed, deferred, escalated, accepted, rejected, superseded]}
+  Waiver: {anchor: waiver, keyword: waiver}
+  Technology: {anchor: technology, keyword: technology, statuses: [adopt, trial, assess, hold]}
+  Practice: {anchor: practice, keyword: practice, statuses: [adopt, trial, assess, hold]}
+  Plateau: {anchor: plateau, keyword: plateau}
+  Gap: {anchor: gap, keyword: gap}
+  Initiative: {anchor: initiative, keyword: initiative, statuses: [planned, approved, funded, completed, cancelled]}
+  Milestone: {anchor: milestone, keyword: milestone}
+  Enabler: {anchor: enabler, keyword: enabler, statuses: [open, done]}
+  View: {anchor: view, keyword: view}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Enterprise:
+    - [contains, Goal, "1..n", containment]
+    - [contains, Capability, "1..n", containment]
+    - [contains, Team, "1..n", containment]
+    - [contains, Plateau, "1..n", containment]
+    - [contains, Value Stream, "0..n", containment]
+    - [contains, Metric, "0..n", containment]
+    - [contains, Product, "0..n", containment]
+    - [contains, Architecture Characteristic, "0..n", containment]
+    - [contains, Principle, "0..n", containment]
+    - [contains, Pattern, "0..n", containment]
+    - [contains, Technology, "0..n", containment]
+    - [contains, Practice, "0..n", containment]
+    - [contains, Decision, "0..n", containment]
+    - [contains, View, "0..n", containment]
+    - [corresponds-to, "domain:Organization", "0..1", link]
+    - [corresponds-to, "architecture:Organization", "0..1", link]
+  Capability:
+    - [contains, Capability, "0..n", containment]
+    - [realized-by, Subdomain, "0..n", link]
+    - [realized-by, System, "0..n", link]
+  Team:
+    - [contains, Ownership, "0..n", containment]
+    - [follows, Practice, "0..n", link]
+    - [part-of, Team, "0..1", link]
+  Product:
+    - [contains, Release, "0..n", containment]
+    - [contains, Enabler, "0..n", containment]
+    - [corresponds-to, "prd:Product", "0..1", link]
+    - [realized-by, System, "0..n", link]
+    - [contributes-to, Goal, "0..n", link]
+    - [prioritizes, Architecture Characteristic, "0..n", link]
+    - [retains, Technology, "0..n", link]
+    - [retains, Practice, "0..n", link]
+  Bounded Context:
+    - [contains, Aggregate, "0..n", containment]
+    - [corresponds-to, "domain:Bounded Context", "1", link]
+    - [models, Subdomain, "1..n", link]
+  System:
+    - [contains, Container, "0..n", containment]
+    - [corresponds-to, "architecture:System", "1", link]
+    - [realizes, Bounded Context, "0..n", link]
+    - [depends-on, System, "0..n", link]
+    - [depends-on, "architecture:External System", "0..n", link]
+    - [uses, Technology, "0..1", link]
+    - [runs-on, Technology, "0..n", link]
+  Initiative:
+    - [contains, Milestone, "1..n", containment]
+    - [closes, Gap, "0..n", link]
+    - [serves, Goal, "0..n", link]
+    - [improves, Capability, "0..n", link]
+    - [depends-on, Initiative, "0..n", link]
+    - [specified-by, Product, "0..n", link]
+    - [trials, Technology, "0..n", link]
+    - [trials, Practice, "0..n", link]
+  Goal:
+    - [refined-into, Goal, "0..n", link]
+    - [measured-by, Metric, "0..n", link]
+    - [requires, Capability, "0..n", link]
+  Value Stream:
+    - [has-stage, Capability, "1..n", link]
+    - [measured-by, Metric, "0..n", link]
+  Ownership:
+    - [of, [Goal, Capability, Value Stream, Metric, Subdomain, Bounded Context, System, Container, API, Schema, Principle, Rule, Fitness Function, Pattern, Decision, Technology, Practice, Initiative, Product, Architecture Characteristic, View], "1", link]
+  Interaction:
+    - [joins, Team, "2..2", link]
+    - [about, "(any)", "0..n", link]
+  Release:
+    - [corresponds-to, "prd:Release", "1", link]
+    - [follows, Release, "0..1", link]
+    - [delivers, Milestone, "0..n", link]
+  Subdomain:
+    - [corresponds-to, "domain:Subdomain", "1", link]
+  Aggregate:
+    - [corresponds-to, "domain:Aggregate", "1", link]
+    - [mastered-as, Schema, "0..n", link]
+  Container:
+    - [corresponds-to, "architecture:Container", "1", link]
+    - [uses, Technology, "0..1", link]
+  API:
+    - [corresponds-to, ["architecture:Interface", "architecture:Channel"], "1", link]
+    - [provided-by, [Container, System], "1", link]
+    - [exposes, Schema, "0..n", link]
+    - [follows, Technology, "0..n", link]
+  Schema:
+    - [corresponds-to, ["data-operation:Struct", "architecture:Struct", "architecture:Message Type"], "1", link]
+    - [follows, Technology, "0..n", link]
+  Lineage:
+    - [from, Schema, "1", link]
+    - [to, Schema, "1", link]
+    - [carried-by, ["architecture:Flow", API], "0..1", link]
+  Principle:
+    - [established-by, Decision, "0..1", link]
+  Rule:
+    - [established-by, Decision, "0..1", link]
+    - [refines, Principle, "1..n", link]
+    - [enabled-by, System, "0..n", link]
+    - [enabled-by, Capability, "0..n", link]
+    - [derives-from, "sysreq:Requirement", "0..n", link]
+  Pattern:
+    - [established-by, Decision, "0..1", link]
+    - [enables, Rule, "1..n", link]
+    - [applied-by, "(any)", "0..n", link]
+  Technology:
+    - [established-by, Decision, "0..1", link]
+    - [succeeded-by, Technology, "0..1", link]
+    - [fills, Capability, "0..n", link]
+  Practice:
+    - [established-by, Decision, "0..1", link]
+    - [serves, Principle, "0..n", link]
+    - [enables, Rule, "0..n", link]
+    - [uses, Technology, "0..n", link]
+    - [succeeded-by, Practice, "0..1", link]
+  Plateau:
+    - [established-by, Decision, "0..1", link]
+    - [contains, "(any)", "0..n", link]
+    - [follows, Plateau, "0..1", link]
+    - [corresponds-to, "architecture:Phase", "0..1", link]
+  Gap:
+    - [established-by, Decision, "0..1", link]
+    - [from, Plateau, "1", link]
+    - [to, Plateau, "1", link]
+    - [concerns, "(any)", "0..n", link]
+  Fitness Function:
+    - [verifies, Rule, "0..n", link]
+    - [protects, Architecture Characteristic, "0..n", link]
+    - [about, "(any)", "0..n", link]
+    - [evaluates, Metric, "0..1", link]
+  Decision:
+    - [applies, Principle, "0..n", link]
+    - [affects, "(any)", "0..n", link]
+    - [triggered-by, "(any)", "0..n", link]
+    - [escalated-to, Team, "0..1", link]
+    - [supersedes, Decision, "0..1", link]
+    - [decided-by, Team, "1", link]
+    - [consulted, Team, "0..n", link]
+    - [informed, Team, "0..n", link]
+  Waiver:
+    - [exempts-from, Rule, "1", link]
+    - [applies-to, "(any)", "1..n", link]
+    - [granted-by, Decision, "1", link]
+    - [introduced-by, Initiative, "0..1", link]
+    - [remediated-by, Initiative, "0..1", link]
+  Milestone:
+    - [reaches, Plateau, "0..1", link]
+    - [contributes, Metric, "0..n", link]
+  Enabler:
+    - [planned-in, Release, "0..1", link]
+    - [informs, Decision, "0..n", link]
+    - [trials, Technology, "0..n", link]
+    - [trials, Practice, "0..n", link]
+    - [contributes-to, Initiative, "0..n", link]
+    - [remediates, Waiver, "0..n", link]
+    - [restores, Fitness Function, "0..n", link]
+    - [touches, "(any)", "0..n", link]

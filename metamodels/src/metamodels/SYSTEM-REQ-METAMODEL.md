@@ -31,6 +31,9 @@
       - [Scoping](#scoping)
       - [Decomposition into context-level obligations](#decomposition-into-context-level-obligations)
       - [Cross-cutting NFR and the verification loops](#cross-cutting-nfr-and-the-verification-loops)
+  - [Concepts and relations](#concepts-and-relations)
+    - [Concept table](#concept-table)
+    - [Relation table](#relation-table)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -383,3 +386,42 @@ Some cross-cutting NFRs may not be realizable by domain model elements at all â€
 | **Build** | Derived context-level requirements guide infrastructure choices (database encryption, circuit breaker configuration, monitoring setup). The builder reads the requirement and knows *what* quality bar to meet. |
 | **Check** | The checker verifies that each derived context-level requirement is either referenced by a domain element's `satisfies` list or acknowledged as infrastructure-only. Requirements with no domain-level `satisfies` reference and no infrastructure acknowledgment are gaps. |
 | **Observe** | Cross-cutting NFRs are the primary targets of the Observe loop. Availability SLAs are monitored via uptime dashboards. Latency budgets are tracked via distributed tracing. Compliance obligations are verified via periodic audits. The Observe loop detects drift between declared NFRs and actual system behavior. |
+
+## Concepts and relations
+
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `SYSTEM-REQ-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Requirement Set](#requirement-set) | `requirements` | | |
+| [Module](#module) | `module` | | |
+| [Requirement](#requirement) | `requirement` | | |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Requirement Set | `contains` | Module | 0..n | containment |
+| Requirement Set | `contains` | Requirement | 0..n | containment |
+| Requirement Set | `scoped-to` | domain:Bounded Context or domain:Organization | 1 | link |
+| Requirement Set | `maps-to` | domain:Module | 0..1 | link |
+| Module | `contains` | Requirement | 0..n | containment |
+| Module | `named-after` | domain:Module | 0..1 | link |
+| Requirement | `scoped-to` | domain:Bounded Context or domain:Organization | 0..1 | link |
+| Requirement | `sourced-from` | prd:Feature or prd:User Story or prd:Acceptance Criterion or prd:Constraint or prd:Goal | 0..1 | link |
+| Requirement | `depends-on` | Requirement | 0..n | link |
+| Requirement | `conflicts-with` | Requirement | 0..n | link |
+| Requirement | `decomposed-into` | Requirement | 0..n | link |
+
+What the table does not say:
+
+- A requirement set contains at least one requirement, counting those of its modules: the two `0..n` containments of a requirement hold together as `1..n` for the set.
+- A requirement in a set inherits the set's scope and declares none; a requirement in no set declares its own.
+- A requirement has at most one source, and the source may be something no metamodel describes (a business goal, a regulatory clause): only the product requirement elements are listed.
+- Which domain elements satisfy a requirement is stated by those elements (`satisfies`, in the domain metamodel's table), and the [satisfaction role](#satisfaction-roles) is derived from their kind.

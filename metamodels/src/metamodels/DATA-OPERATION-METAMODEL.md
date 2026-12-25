@@ -31,6 +31,9 @@
   - [Traceability to the Domain model](#traceability-to-the-domain-model)
   - [Worked example: a designed model (strict)](#worked-example-a-designed-model-strict)
   - [Worked example: an extracted model (observed)](#worked-example-an-extracted-model-observed)
+  - [Concepts and relations](#concepts-and-relations)
+    - [Concept table](#concept-table)
+    - [Relation table](#relation-table)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -1064,3 +1067,60 @@ model order-service observed implements ordering {
 ```
 
 A validation of this file recomputes most of its [findings](#findings) from the text: the cycle, the two `candidate` dependencies, the `candidate` lineage of `Invoice`, the two `opaque`. One it could not find by itself: the loop in `total`, which only the extractor saw, and that is why the `branching` finding has to be written. `bill` also `uses` `java.util.List`: appending to `invoices` is a call on a type the model does not describe, so the write is declared by `bill` itself, the call is recorded as an external use, and what the model knows of `bill`'s effects is a lower bound. Its one declared error is the one its own body raises; whatever `Order.total` and `render` could add would be computed, not written. Tightening the model into `strict` means resolving each finding — replacing the interface dispatch with the concrete callee or a function-valued global, breaking the cycle, confirming the lineage (an invoice is made from an order, so the `?` goes) or dropping it, replacing each `opaque` with what it stands for (the shape of `meta` actually used, the literal `[]` that `invoices` starts from), and lifting the loop into a named operation (`sumSubtotals(lines: array<OrderLine>): Money`) so the flow can call it. Each of those is a design decision the extraction surfaced rather than made. The audit adds one more. `bill` is the only entry, marked on the evidence of its declaration; it is also, if the candidate edge from `render` holds, called from inside, and the two do not conflict. Nothing it reaches calls either `addLine`: both are reported as dead, which here means code to delete or an entry the extraction did not see.
+
+## Concepts and relations
+
+This section is the metamodel in two tables: every concept, and every relation between two concepts. It restates what the sections above define and adds nothing to them; where the two differ, the sections above are right and the table is to be corrected. The tables are the source of the metamodel's outline, `DATA-OPERATION-METAMODEL.outline.yaml`, which `outline.py` generates and checks ([SPEC-FORMAT.md](SPEC-FORMAT.md), What the format asks of a metamodel).
+
+### Concept table
+
+A concept with no keyword is abstract: an element is an instance of one of the concepts that specialize it.
+
+| Concept | Keyword | Specializes | Statuses |
+|---|---|---|---|
+| [Model](#model) | `model` | | |
+| [Module](#module) | `module` | | |
+| [Struct](#struct) | `struct` | | |
+| [State](#state) | `state` | | |
+| [External declaration](#external-declaration) | | | |
+| [External struct](#external-declaration) | `external struct` | External declaration | |
+| [External module](#external-declaration) | `external module` | External declaration | |
+| [Global Binding](#global-binding) | `global` | | |
+| [Operation](#operation) | `operation` | | |
+| [Entry point](#entry-point) | `entry operation` | Operation | |
+| [Error signature](#error-signature) | `errors` | | |
+| [Precondition](#level-1--contract) | `requires` | | |
+| [Postcondition](#level-1--contract) | `ensures` | | |
+| [Flow](#level-2--flow) | `flow` | | |
+| [Finding](#findings) | `finding` | | |
+
+### Relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*. A `containment` is stated by nesting an element in its container; an `association` is a relation whose cardinality the model itself states; a `link` is a plain reference. `(any)` stands for every concept of this metamodel, and `layer:Concept` for a concept of another one.
+
+| From | Relation | To | Multiplicity | Kind |
+|---|---|---|---|---|
+| Model | `contains` | Module | 1..n | containment |
+| Model | `contains` | External declaration | 0..n | containment |
+| Model | `implements` | domain:Bounded Context or domain:Organization | 0..1 | link |
+| Module | `contains` | Struct, State, Global Binding, Operation, External declaration | 0..n | containment |
+| Module | `implements` | domain:Module | 0..1 | link |
+| Struct | `contains` | State, Operation, Global Binding | 0..n | containment |
+| Struct | `references` | Struct, External struct | 0..n | link |
+| Struct | `derives-from` | Struct, External struct | 0..n | link |
+| Struct | `represents` | domain:Entity or domain:Value Type or domain:Enum | 0..1 | link |
+| State | `references` | Struct | 0..n | link |
+| Global Binding | `references` | Struct, External struct | 0..n | link |
+| Global Binding | `is-initialized-with` | Operation | 0..1 | link |
+| Operation | `contains` | Error signature, Precondition, Postcondition | 0..n | containment |
+| Operation | `contains` | Flow | 0..1 | containment |
+| Operation | `attached-to` | Struct | 0..1 | link |
+| Operation | `references` | Struct, External struct | 0..n | link |
+| Operation | `depends-on` | Operation | 0..n | link |
+| Operation | `uses` | External struct, External module | 0..n | link |
+| Operation | `reads` | Global Binding | 0..n | link |
+| Operation | `writes` | Global Binding | 0..n | link |
+| Operation | `implements` | domain:Operation | 0..1 | link |
+| Error signature | `corresponds-to` | domain:Error Event | 0..1 | link |
+| Precondition | `signals` | Error signature | 0..1 | link |
+| Finding | `is-about` | (any) | 1 | link |

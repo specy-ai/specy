@@ -6,7 +6,7 @@ A project's specification is a tree of cross-linked Markdown files kept with the
 
 This file is the reference for that tree: the kinds of spec, the folder structure, and the concrete syntax of an element.
 
-It sits beside [MODEL-FORMATS.md](MODEL-FORMATS.md), which defines the Markdown encoding of one model in one file (`orders.domain.md`), read by transpiling to the DSL. The spec format is the layer above: many files, several metamodels, and metamodels that have no grammar (the enterprise architecture one today, a UI one later). It needs only that a metamodel is published as Markdown with one heading per concept. Inside an element, the tables, labelled lines and `specy` islands of MODEL-FORMATS.md still apply.
+It sits beside [MODEL-FORMATS.md](MODEL-FORMATS.md), which defines the Markdown encoding of one model in one file (`orders.domain.md`), read by transpiling to the DSL. The spec format is the layer above: many files, several metamodels, and metamodels that have no grammar (the enterprise architecture one today, a UI one later). It asks little of a metamodel: Markdown with one heading per concept, and two tables that list its concepts and its relations ([What the format asks of a metamodel](#what-the-format-asks-of-a-metamodel)). Inside an element, the tables, labelled lines and `specy` islands of MODEL-FORMATS.md still apply.
 
 ## Vocabulary
 
@@ -46,9 +46,11 @@ The elements of one metamodel, written in this format. One spec per metamodel an
 | Product requirements | `https://specy.ai/reference/prd/metamodel.md` | product › feature |
 | System requirements | `https://specy.ai/reference/sysreq/metamodel.md` | requirement set › module |
 | Domain | `https://specy.ai/reference/domain/metamodel.md` | organization › context › module |
-| Software architecture | `https://specy.ai/reference/architecture/metamodel.md` | system › container › component |
-| Enterprise architecture | `https://specy.ai/reference/enterprise-architecture/metamodel.md` | enterprise › package |
+| Software architecture | `https://specy.ai/reference/architecture/metamodel.md` | architecture › system › container › component; at level 0, organization › system |
+| Enterprise architecture | `https://specy.ai/reference/enterprise-architecture/metamodel.md` | enterprise |
 | Data & operation | `https://specy.ai/reference/data-operation/metamodel.md` | model › module |
+
+The containers are the `containment` rows of each metamodel's relation table ([What the format asks of a metamodel](#what-the-format-asks-of-a-metamodel)); the column names the main chain.
 
 Rules that agents must follow, each with the check that proves it, are a model spec too: requirements of the system requirement metamodel, or rules and fitness functions of the enterprise architecture one. A permanent spec with no metamodel behind it does not exist in this format.
 
@@ -237,7 +239,7 @@ metadata  = "- **" key "**: " value , { newline , "- **" key "**: " value } ;
 # RFC 0012 Waiting lists for full sessions
 ```
 
-The type is the concept's name: the kind words of MODEL-FORMATS.md for a metamodel that has a language (`entity`, `read-only entity`, `user story`), the heading of the concept in the metamodel otherwise. Case is not significant. The heading's type is there for the reader and for `grep`; `instance-of` is what a tool resolves, and the two must name the same concept.
+The type is the concept's keyword, as the metamodel's concept table gives it (`entity`, `read-only entity`, `story`): the kind words of MODEL-FORMATS.md for a metamodel that has a language, the concept's name otherwise. Case is not significant. The heading's type is there for the reader and for `grep`; `instance-of` is what a tool resolves, and the two must name the same concept.
 
 ### Metadata
 
@@ -278,10 +280,10 @@ A longer list goes under the key, one item per line, each with an optional descr
   - satisfies [requirements#REQ-CAT-002](../../requirements/catalog.md#requirement-req-cat-002-a-program-has-one-manager)
 ```
 
-- **The relation's name** is the one the metamodel gives it, hyphenated: the domain metamodel's `0..n "relates to" relation with other entities` is written `relates-to`. It may be left out when the metamodel has one relation only from the element's type to the target's type; it is required when it has several.
-- **The multiplicity** is the cardinality of this relation in the model: one program has zero to many sessions. It is written where the metamodel's relation is a structural one that carries a cardinality, and nowhere else: a trace link such as `satisfies` has none. The multiplicity the metamodel writes on its own relation line is something else, a bound on how many items an element may have; it is checked, never written.
+- **The relation's name** is the one in the metamodel's relation table: the domain metamodel's `0..n "relates to" relation with other entities` is the row `relates-to`. It may be left out when the table has one row only from the element's type to the target's type; it is required when it has several.
+- **The multiplicity** is the cardinality of this relation in the model: one program has zero to many sessions. It is written where the relation's kind is `association`, and nowhere else: a `link` such as `satisfies` has none. The multiplicity of the table's row is something else, a bound on how many items an element may have; it is checked, never written.
 - **One side only.** A relation is written on the element the metamodel makes its source. The other direction is derived.
-- **Containment is not written.** Being a section of, or a file in, the container is the relation.
+- **Containment is not written.** Being a section of, or a file in, the container is the relation: a row of kind `containment` is never an item.
 
 ### References
 
@@ -343,7 +345,7 @@ A spec states its scheme in a section of its root `index.md`:
 
 The status of an element is its own, else that of its file's preamble, else that of the nearest `index.md` above it. It is one word, optionally followed by the date it was set: `accepted, 2026-12-22`.
 
-A metamodel that defines the statuses of a concept decides its vocabulary: a PRD feature is `proposed`, `accepted`, `in-progress`, `delivered`, `deferred` or `rejected`. A record takes the statuses of its kind ([Record kinds](#record-kinds)). Every other element takes these:
+A metamodel that gives a concept its statuses, in the *Statuses* column of its concept table, decides its vocabulary: a PRD feature is `proposed`, `accepted`, `in-progress`, `delivered`, `deferred` or `rejected`. A record takes the statuses of its kind ([Record kinds](#record-kinds)). Every other element takes these:
 
 | Status | Meaning | What the alignment check does |
 |---|---|---|
@@ -463,19 +465,66 @@ What usually happens to a record when its lifetime ends:
 | Research | `concluded` | Kept while an `evidence-for` item points from it to something that still exists |
 | Research | `discarded` | Deleted, or kept with one line saying why it led nowhere |
 
+## What the format asks of a metamodel
+
+A metamodel is a Markdown document, `<NAME>-METAMODEL.md`. The format reads three things from it.
+
+1. **One heading per concept.** `instance-of: #entity` is the anchor of that heading, so a metamodel adds headings and never renames one.
+2. **A section `## Concepts and relations`**, the metamodel in two tables. They restate what the prose defines and add nothing: where they differ, the prose is right.
+3. **Its outline**, `<NAME>-METAMODEL.outline.yaml`, beside it: the two tables as YAML. It is what a check, or an agent, reads in place of the prose: 1 to 9 KB where the prose is 30 to 120.
+
+### The concept table
+
+| Column | Holds |
+|---|---|
+| Concept | The concept's name, linked to the heading that defines it: the anchor of `instance-of` |
+| Keyword | The type an element's heading opens with; several, separated by commas, when the language has several (`api interface`, `spi interface`). A concept with no keyword is abstract: an element is an instance of a concept that specializes it |
+| Specializes | The concept it is a kind of. A relation to or from that concept holds for it too |
+| Statuses | The words `status` takes on an element of the concept, when the metamodel defines them |
+
+### The relation table
+
+One row reads: one *From* has *Multiplicity* *To* through *Relation*.
+
+| Column | Holds |
+|---|---|
+| From | The concept whose element states the relation |
+| Relation | The name an `in-relation-to` item uses: lower-case words joined by hyphens |
+| To | The target concept. A comma separates targets that each take the multiplicity. `A or B` is one relation whose target is one of these, the multiplicity counting them together. `(any)` is every concept of the metamodel, and `layer:Concept` a concept of another one (`sysreq:Requirement`) |
+| Multiplicity | How many *To* one *From* has: `1`, `0..1`, `0..n`, `1..n`. It bounds the number of items (S6) |
+| Kind | `containment`: stated by nesting, never by an item (S7); the relation is then named `contains`. `association`: an item that carries the cardinality the model gives the relation. `link`: an item with no cardinality |
+
+### The outline
+
+```yaml
+metamodel: prd
+source: https://specy.ai/reference/prd/metamodel.md
+concepts:
+  Feature: {anchor: feature, keyword: feature, statuses: [proposed, accepted, in-progress, delivered, deferred, rejected]}
+  User Story: {anchor: user-story, keyword: story}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Feature:
+    - [contains, User Story, "1..n", containment]
+    - [advances, Goal, "0..n", link]
+  Hypothesis:
+    - [predicts-movement-on, [Goal, Success Metric], "1", link]
+```
+
+The outline is generated and never edited. `outline.py`, beside the metamodels, checks the two tables of every metamodel (anchors that exist, concepts that are listed, names of other metamodels that resolve) and writes the outlines; `outline.py --check` fails when a table is wrong or an outline is out of date.
+
 ## Soundness rules
 
-A specification is sound when all of these hold. They are what a check of the format verifies, and none needs more than the files and the metamodels.
+A specification is sound when all of these hold. They are what a check of the format verifies, and none needs more than the files and the outlines of the metamodels.
 
 | Rule | Statement |
 |---|---|
 | S1 | Every file of a model spec has one `metamodel`, its own or the root's, and the two agree |
-| S2 | Every element has an `instance-of` that resolves to a heading of its metamodel, and the type in its heading names the same concept |
+| S2 | Every element has an `instance-of` that resolves to a concept of its metamodel that has a keyword, and the type in its heading is that keyword |
 | S3 | Every element has exactly one identifier, formed as the spec's scheme says, and no two elements of a spec share one |
 | S4 | Every reference resolves to an element, and the URL of its link leads to that element |
-| S5 | Every `in-relation-to` item instantiates a relation the metamodel defines from the element's type to the target's type; it is named when several fit; a multiplicity is written only where the relation carries one |
-| S6 | The number of items of a relation on an element is within the multiplicity the metamodel gives that relation |
-| S7 | An element is nested only in an element whose type the metamodel lets contain it |
+| S5 | Every `in-relation-to` item instantiates a row of the metamodel's relation table from the element's concept, or one it specializes, to the target's; it is named when several rows fit; a multiplicity is written on an `association` only |
+| S6 | The number of items of a relation on an element is within the multiplicity of its row |
+| S7 | An element is nested only in an element whose concept has a `containment` row to its own |
 | S8 | Within a container, the elements of a type are in one flavor |
 | S9 | Every `index.md` lists exactly the elements and the records of its folder, every `elements.md` exactly the elements of its spec, and `records/index.md` exactly the records of the specification |
 | S10 | Every `status` of an element of a model spec is a word of the vocabulary of its type |

@@ -1,0 +1,85 @@
+# Outline of the Product requirement metamodel: its concepts and relations, without the prose.
+# Generated from PRODUCT-REQ-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: prd
+title: Product requirement metamodel
+source: https://specy.ai/reference/prd/metamodel.md
+concepts:
+  Product: {anchor: product, keyword: product}
+  Problem Statement: {anchor: problem-statement, keyword: problem}
+  Supporting Evidence: {anchor: supporting-evidence, keyword: evidence}
+  Persona: {anchor: persona, keyword: persona}
+  Job: {anchor: job, keyword: job}
+  Desired Outcome: {anchor: desired-outcome, keyword: desired outcome}
+  Goal: {anchor: goal, keyword: goal}
+  Success Metric: {anchor: success-metric, keyword: metric}
+  Hypothesis: {anchor: hypothesis, keyword: hypothesis, statuses: [proposed, testing, validated, invalidated, inconclusive]}
+  Feature: {anchor: feature, keyword: feature, statuses: [proposed, accepted, in-progress, delivered, deferred, rejected]}
+  User Story: {anchor: user-story, keyword: story}
+  Acceptance Criterion: {anchor: user-story, keyword: acceptance criterion}
+  User Journey: {anchor: user-journey, keyword: journey}
+  Journey Step: {anchor: journey-step, keyword: step}
+  Assumption: {anchor: assumption, keyword: assumption, statuses: [unvalidated, validated, invalidated]}
+  Risk: {anchor: risk, keyword: risk}
+  Constraint: {anchor: constraint, keyword: constraint}
+  Open Question: {anchor: open-question, keyword: open-question, statuses: [open, investigating, resolved, deferred]}
+  Release: {anchor: release, keyword: release, statuses: [planned, in-progress, shipped, cancelled]}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Product:
+    - [contains, Problem Statement, "1", containment]
+    - [contains, Persona, "1..n", containment]
+    - [contains, Goal, "1..n", containment]
+    - [contains, Supporting Evidence, "0..n", containment]
+    - [contains, Job, "0..n", containment]
+    - [contains, Hypothesis, "0..n", containment]
+    - [contains, Feature, "0..n", containment]
+    - [contains, User Journey, "0..n", containment]
+    - [contains, Release, "0..n", containment]
+    - [contains, Assumption, "0..n", containment]
+    - [contains, Risk, "0..n", containment]
+    - [contains, Constraint, "0..n", containment]
+    - [contains, Open Question, "0..n", containment]
+  Job:
+    - [contains, Desired Outcome, "1..n", containment]
+    - [performed-by, Persona, "1", link]
+    - [related-to, Job, "0..n", link]
+  Goal:
+    - [contains, Success Metric, "1..n", containment]
+  Feature:
+    - [contains, User Story, "1..n", containment]
+    - [serves, Persona, "1", link]
+    - [addresses, Job, "0..n", link]
+    - [advances, Goal, "0..n", link]
+    - [tested-by, Hypothesis, "0..1", link]
+  User Story:
+    - [contains, Acceptance Criterion, "0..n", containment]
+    - [told-from-perspective-of, Persona, "1", link]
+  User Journey:
+    - [contains, Journey Step, "1..n", containment]
+    - [walked-by, Persona, "1", link]
+    - [spans, Feature, "0..n", link]
+  Supporting Evidence:
+    - [supports, Problem Statement, "0..n", link]
+    - [supports, Goal, "0..n", link]
+    - [supports, Feature, "0..n", link]
+  Desired Outcome:
+    - [informs, Success Metric, "0..n", link]
+  Hypothesis:
+    - [proposes, Feature, "1", link]
+    - [predicts-movement-on, [Goal, Success Metric], "1", link]
+    - [supported-by, Supporting Evidence, "0..n", link]
+  Journey Step:
+    - [involves, Feature, "0..n", link]
+  Assumption:
+    - [underpins, Feature, "0..n", link]
+  Risk:
+    - [threatens, Feature, "0..n", link]
+    - [threatens, Goal, "0..n", link]
+  Constraint:
+    - [constrains, Feature, "0..n", link]
+    - [constrains, Goal, "0..n", link]
+  Open Question:
+    - [blocks, Feature, "0..n", link]
+    - [blocks, Goal, "0..n", link]
+  Release:
+    - [includes, Feature, "1..n", link]
+    - [depends-on, Release, "0..n", link]

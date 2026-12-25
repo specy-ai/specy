@@ -1,0 +1,152 @@
+# Outline of the Domain model metamodel: its concepts and relations, without the prose.
+# Generated from DOMAIN-METAMODEL.md (section "Concepts and relations") by outline.py. Do not edit.
+metamodel: domain
+title: Domain model metamodel
+source: https://specy.ai/reference/domain/metamodel.md
+concepts:
+  Organization: {anchor: organization, keyword: organization}
+  Subdomain: {anchor: subdomain, keyword: subdomain}
+  Bounded Context: {anchor: bounded-context, keyword: context}
+  Module: {anchor: module, keyword: module}
+  Interface: {anchor: interface, keyword: [api interface, spi interface]}
+  Operation: {anchor: operation, keyword: operation}
+  Command: {anchor: command, keyword: command}
+  Query: {anchor: query, keyword: query}
+  Reaction: {anchor: reaction, keyword: reaction}
+  Entity: {anchor: entity, keyword: entity}
+  Read-only Entity: {anchor: read-only-entity-master-data, keyword: read-only entity, specializes: Entity}
+  Aggregate: {anchor: aggregate, keyword: aggregate, specializes: Entity}
+  State machine: {anchor: state-machine, keyword: state machine}
+  State: {anchor: state-machine, keyword: state}
+  Transition: {anchor: state-machine, keyword: transition}
+  Value Type: {anchor: value-type, keyword: value}
+  Enum: {anchor: enums-referential, keyword: enum}
+  Event: {anchor: event}
+  Internal Event: {anchor: internal-event, keyword: event, specializes: Event}
+  External Event: {anchor: external-event, keyword: external event, specializes: Event}
+  Error Event: {anchor: error-event, keyword: error event, specializes: Event}
+  Temporal Event: {anchor: temporal-event, keyword: temporal event, specializes: Event}
+  Domain Service: {anchor: domain-service, keyword: domain service}
+  Application Service: {anchor: application-service, keyword: application service}
+  Infrastructure Service: {anchor: infrastructure-service, keyword: infrastructure service}
+  Repository: {anchor: repository, keyword: [repository, read-only repository], specializes: Infrastructure Service}
+  Property: {anchor: property---invariant-condition--agreement}
+  Invariant: {anchor: invariant, keyword: invariant, specializes: Property}
+  Condition: {anchor: condition-precondition-and-postcondition, specializes: Property}
+  Precondition: {anchor: precondition, keyword: precondition, specializes: Condition}
+  Postcondition: {anchor: postcondition, keyword: postcondition, specializes: Condition}
+  Agreement: {anchor: agreement, keyword: agreement, specializes: Property}
+  Reconciliation: {anchor: reconciliation, keyword: reconciliation}
+  Escalation chain: {anchor: escalation-chain, keyword: escalation chain}
+  Escalation step: {anchor: escalation-chain, keyword: escalation step}
+  Finding: {anchor: findings, keyword: finding}
+relations:  # from: [relation, to, multiplicity, kind]; a list as `to` is one target among these
+  Organization:
+    - [contains, Bounded Context, "1..n", containment]
+    - [contains, Subdomain, "0..n", containment]
+  Bounded Context:
+    - [contains, Module, "0..n", containment]
+    - [models, Subdomain, "1..n", link]
+    - [map, Bounded Context, "0..n", link]
+  Module:
+    - [contains, Interface, "0..n", containment]
+    - [contains, Command, "0..n", containment]
+    - [contains, Query, "0..n", containment]
+    - [contains, Reaction, "0..n", containment]
+    - [contains, Entity, "0..n", containment]
+    - [contains, Value Type, "0..n", containment]
+    - [contains, Enum, "0..n", containment]
+    - [contains, Event, "0..n", containment]
+    - [contains, Domain Service, "0..n", containment]
+    - [contains, Application Service, "0..n", containment]
+    - [contains, Infrastructure Service, "0..n", containment]
+    - [contains, Invariant, "0..n", containment]
+    - [contains, Agreement, "0..n", containment]
+    - [exposes, Interface, "0..n", link]
+    - [depends-on, Interface, "0..n", link]
+    - [depends-on, Module, "0..n", link]
+  Interface:
+    - [exposes, Operation, "1..n", link]
+    - [exposes-from, Entity, "0..n", link]
+    - [exposes-from, Domain Service, "0..n", link]
+    - [exposes-from, Application Service, "0..n", link]
+    - [used-by, Operation, "0..n", link]
+  Entity:
+    - [contains, State machine, "0..n", containment]
+    - [contains, Operation, "0..n", containment]
+    - [relates-to, Entity, "0..n", association]
+  Value Type:
+    - [contains, Operation, "0..n", containment]
+    - [composes, Value Type, "0..n", link]
+    - [embedded-in, Entity, "0..n", link]
+  Domain Service:
+    - [contains, Operation, "1..n", containment]
+    - [calls, Infrastructure Service, "0..n", link]
+  Application Service:
+    - [contains, Operation, "1..n", containment]
+    - [delegates-to, Domain Service, "0..n", link]
+    - [delegates-to, Entity, "0..n", link]
+    - [exposed-by, Interface, "1", link]
+  Infrastructure Service:
+    - [contains, Operation, "1..n", containment]
+    - [described-by, Interface, "1", link]
+    - [used-by, Operation, "0..n", link]
+  Read-only Entity:
+    - [sourced-from, Bounded Context, "0..1", link]
+    - [copies, Entity, "0..1", link]
+    - [projected-by, Infrastructure Service, "0..1", link]
+  Aggregate:
+    - [contains, Entity, "0..n", link]
+  State machine:
+    - [contains, State, "1..n", containment]
+    - [contains, Transition, "0..n", containment]
+  Transition:
+    - [connects, State, "1..2", link]
+    - [triggered-by, Operation, "1", link]
+    - [raises, Event, "0..n", link]
+    - [contains, Precondition, "0..n", containment]
+    - [contains, Postcondition, "0..n", containment]
+  Operation:
+    - [contains, Precondition, "0..n", containment]
+    - [contains, Postcondition, "0..n", containment]
+    - [handles, Command, "0..1", link]
+    - [emits, Event, "0..n", link]
+    - [calls, Operation, "0..n", link]
+  Precondition:
+    - [raises, Error Event, "0..1", link]
+  Command:
+    - [produces, Event, "1..n", link]
+  Query:
+    - [reads-from, Repository, "1", link]
+  Reaction:
+    - [triggered-by, Event, "1..n", link]
+    - [effects, Command, "1", link]
+  Event:
+    - [caused-by, [Command, Query], "0..1", link]
+    - [about, Entity, "0..1", link]
+  External Event:
+    - [sourced-from, Bounded Context, "0..1", link]
+  Temporal Event:
+    - [references, Event, "0..1", link]
+  Enum:
+    - [references, Value Type, "0..1", link]
+  Repository:
+    - [derived-from, Entity, "1", link]
+  Invariant:
+    - [scoped-to, [Entity, Value Type, State], "1", link]
+    - [issues, Command, "0..1", link]
+  Agreement:
+    - [contains, Reconciliation, "1", containment]
+    - [involves, Aggregate, "2..n", link]
+  Reconciliation:
+    - [contains, Escalation chain, "0..1", containment]
+    - [listens-to, Event, "0..n", link]
+    - [issues, Command, "1..n", link]
+  Escalation chain:
+    - [contains, Escalation step, "1..n", containment]
+  Escalation step:
+    - [issues, Command, "0..n", link]
+  Finding:
+    - [is-about, "(any)", "1", link]
+  "(any)":
+    - [satisfies, "sysreq:Requirement", "0..n", link]
